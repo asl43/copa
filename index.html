@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0099cc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Copa 2026">
+<link rel="manifest" href="manifest.json">
+<title>Copa do Mundo 2026</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+
+body{background:#b9d529;padding:20px}
+
+header{
+  background:#0099cc;color:white;padding:20px;
+  border-radius:15px;text-align:center;
+  margin-bottom:20px;box-shadow:0 4px 10px rgba(0,0,0,.2)
+}
+header h1{font-size:2rem}
+header p{opacity:.9;margin-top:4px}
+
+.menu{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:15px}
+.menu button{
+  padding:10px 18px;border:none;border-radius:10px;
+  cursor:pointer;font-weight:bold;background:rgba(255,255,255,.25);
+  color:white;font-size:13px;transition:background .2s
+}
+.menu button:hover{background:rgba(255,255,255,.4)}
+
+/* ── GRUPOS ── */
+.grupos{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px;margin-bottom:25px}
+
+.grupo{background:white;border-radius:15px;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+
+.titulo-grupo{
+  background:#0099cc;color:white;
+  padding:10px 14px;font-size:20px;font-weight:bold
+}
+
+.tabela{width:100%;border-collapse:collapse;font-size:13px}
+.tabela th{background:#f0f0f0;padding:7px 5px;text-align:center}
+.tabela td{padding:7px 5px;border-bottom:1px solid #eee;text-align:center}
+.tabela td:first-child{text-align:left;padding-left:10px}
+.tabela tr:last-child td{border-bottom:none}
+.lider{background:#e8f8e8 !important}
+.segundo{background:#e8f0ff !important}
+
+.jogos{padding:10px}
+
+.jogo{
+  display:grid;grid-template-columns:1fr 50px 50px 1fr;
+  gap:4px;margin-bottom:8px;align-items:center;font-size:13px
+}
+.jogo span:first-child{text-align:right}
+.jogo span:last-child{text-align:left}
+.jogo input{
+  width:100%;padding:6px 4px;text-align:center;
+  border:1px solid #ccc;border-radius:6px;font-size:14px;
+  -moz-appearance:textfield
+}
+.jogo input::-webkit-outer-spin-button,
+.jogo input::-webkit-inner-spin-button{-webkit-appearance:none}
+
+/* ── STATS ── */
+.stats-box{
+  background:white;border-radius:15px;padding:16px;
+  box-shadow:0 4px 10px rgba(0,0,0,.2);margin-bottom:25px;
+  display:flex;gap:20px;flex-wrap:wrap;justify-content:space-around
+}
+.stat-item{text-align:center}
+.stat-item .val{font-size:2rem;font-weight:bold;color:#0099cc}
+.stat-item .lbl{font-size:12px;color:#666}
+
+/* ── FASES ── */
+.fases{display:grid;gap:20px}
+
+.fase{
+  background:white;padding:0;border-radius:15px;
+  box-shadow:0 4px 10px rgba(0,0,0,.2);overflow:hidden
+}
+.fase h2{
+  background:#0099cc;color:white;
+  padding:12px 16px;font-size:18px;margin:0
+}
+.fase-body{padding:15px}
+
+.confronto{
+  display:grid;grid-template-columns:1fr 50px 50px 1fr;
+  gap:4px;margin-bottom:10px;align-items:center;font-size:13px
+}
+.confronto span:first-child{text-align:right}
+.confronto span:last-child{text-align:left}
+.confronto input{
+  width:100%;padding:6px 4px;text-align:center;
+  border:1px solid #ccc;border-radius:6px;font-size:14px;
+  -moz-appearance:textfield
+}
+.confronto input::-webkit-outer-spin-button,
+.confronto input::-webkit-inner-spin-button{-webkit-appearance:none}
+
+.campeao-box{
+  text-align:center;padding:16px;
+  font-size:1.4rem;font-weight:bold;color:#0099cc
+}
+
+/* ── CLASSIFICADOS ── */
+.classificados-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+  gap:8px;padding:12px
+}
+.time-chip{
+  background:#e8f4fb;border-radius:8px;
+  padding:8px 12px;font-size:13px;
+  border-left:4px solid #0099cc
+}
+
+/* ── DARK MODE ── */
+.dark{background:#111;color:#eee}
+.dark .grupo,.dark .fase,.dark .stats-box{background:#1e1e1e;color:#eee}
+.dark .titulo-grupo,.dark .fase h2{background:#333}
+.dark .tabela th{background:#2a2a2a;color:#eee}
+.dark .tabela td{border-color:#333;color:#eee}
+.dark .lider{background:#1a3a1a !important}
+.dark .segundo{background:#1a1a3a !important}
+.dark .jogo input,.dark .confronto input{
+  background:#2a2a2a;color:#eee;border-color:#444
+}
+.dark .time-chip{background:#2a2a2a;border-color:#0099cc}
+.dark .stat-item .lbl{color:#aaa}
+
+/* ── TOAST ── */
+#toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:#333;color:white;padding:12px 24px;border-radius:20px;
+  font-size:14px;opacity:0;transition:all .3s;z-index:9999;pointer-events:none
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:600px){
+  body{padding:10px}
+  .jogo,.confronto{grid-template-columns:1fr 40px 40px 1fr;font-size:12px}
+  header h1{font-size:1.4rem}
+  .stat-item .val{font-size:1.5rem}
+}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<header>
+  <div class="menu">
+    <button onclick="exportarPDF()">📄 PDF</button>
+    <button onclick="exportarExcel()">📊 Excel</button>
+    <button onclick="exportarJSON()">💾 Backup JSON</button>
+    <button onclick="importarJSON()">📂 Restaurar</button>
+    <button onclick="alternarTema()">🌙 Tema</button>
+    <button onclick="limparTudo()">🗑 Limpar</button>
+  </div>
+  <h1>🏆 COPA DO MUNDO 2026</h1>
+  <p>Simulador Oficial Completo</p>
+</header>
+
+<!-- input file oculto para restaurar JSON -->
+<input type="file" id="fileInput" accept=".json" style="display:none" onchange="lerJSON(event)">
+
+<!-- GRUPOS -->
+<div class="grupos" id="containerGrupos"></div>
+
+<!-- ESTATÍSTICAS -->
+<div class="stats-box">
+  <div class="stat-item"><div class="val" id="totalJogos">0</div><div class="lbl">Jogos Registrados</div></div>
+  <div class="stat-item"><div class="val" id="totalGols">0</div><div class="lbl">Total de Gols</div></div>
+  <div class="stat-item"><div class="val" id="mediaGols">0</div><div class="lbl">Média por Jogo</div></div>
+</div>
+
+<!-- FASES -->
+<div class="fases">
+  <div class="fase"><h2>🏅 CLASSIFICADOS (1º e 2º de cada grupo)</h2><div class="fase-body"><div class="classificados-grid" id="classificados"></div></div></div>
+  <div class="fase"><h2>🥉 MELHORES TERCEIROS (8 classificados)</h2><div class="fase-body"><div class="classificados-grid" id="melhoresTerceiros"></div></div></div>
+  <div class="fase" id="faseSegunda"><h2>SEGUNDA FASE</h2><div class="fase-body"></div></div>
+  <div class="fase" id="faseOitavas"><h2>OITAVAS DE FINAL</h2><div class="fase-body"></div></div>
+  <div class="fase" id="faseQuartas"><h2>QUARTAS DE FINAL</h2><div class="fase-body"></div></div>
+  <div class="fase" id="faseSemis"><h2>SEMIFINAIS</h2><div class="fase-body"></div></div>
+  <div class="fase" id="faseFinal"><h2>🏆 FINAL</h2><div class="fase-body"><div class="confronto"><span id="f1">Finalista 1</span><input type="number" id="gf1" min="0"><input type="number" id="gf2" min="0"><span id="f2">Finalista 2</span></div><div class="campeao-box" id="campeao">🏆 Campeão: A definir</div></div></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+
+/* ═══════════════════════════════════════════
+   DADOS DOS GRUPOS (12 grupos × 4 seleções)
+═══════════════════════════════════════════ */
+const GRUPOS = {
+  A: ["México","Coreia do Sul","Tchequia","África do Sul"],
+  B: ["Suíça","Canadá","Catar","Bósnia"],
+  C: ["Brasil","Marrocos","Escócia","Haiti"],
+  D: ["Estados Unidos","Austrália","Turquia","Paraguai"],
+  E: ["Alemanha","Costa do Marfim","Equador","Curaçao"],
+  F: ["Holanda","Suécia","Japão","Tunísia"],
+  G: ["Bélgica","Egito","Nova Zelândia","Irã"],
+  H: ["Espanha","Cabo Verde","Uruguai","Arábia Saudita"],
+  I: ["França","Senegal","Iraque","Noruega"],
+  J: ["Argentina","Argélia","Áustria","Jordânia"],
+  K: ["Portugal","Congo","Uzbequistão","Colômbia"],
+  L: ["Inglaterra","Croácia","Gana","Panamá"]
+};
+
+// Todas as combinações de jogos para 4 times (round-robin)
+function gerarJogos(times) {
+  const jogos = [];
+  for (let i = 0; i < times.length; i++)
+    for (let j = i + 1; j < times.length; j++)
+      jogos.push([times[i], times[j]]);
+  return jogos; // 6 jogos por grupo
+}
+
+/* ═══════════════════════════════════════════
+   ESTADO
+═══════════════════════════════════════════ */
+let estat = {};
+
+function iniciarEstat() {
+  estat = {};
+  Object.values(GRUPOS).flat().forEach(t => {
+    estat[t] = {pontos:0,jogos:0,vitorias:0,empates:0,derrotas:0,gp:0,gc:0,sg:0};
+  });
+}
+
+iniciarEstat();
+
+/* ═══════════════════════════════════════════
+   RENDERIZAÇÃO DOS GRUPOS
+═══════════════════════════════════════════ */
+function renderGrupos() {
+  const container = document.getElementById('containerGrupos');
+  container.innerHTML = '';
+
+  Object.entries(GRUPOS).forEach(([letra, times]) => {
+    const jogos = gerarJogos(times);
+
+    // Linhas de jogo
+    const jogosHTML = jogos.map(([t1,t2]) => `
+      <div class="jogo">
+        <span>${t1}</span>
+        <input type="number" min="0" data-t1="${t1}" data-t2="${t2}" data-lado="1">
+        <input type="number" min="0" data-t1="${t1}" data-t2="${t2}" data-lado="2">
+        <span>${t2}</span>
+      </div>`).join('');
+
+    // Linhas da tabela
+    const tbodyHTML = times.map(t => `
+      <tr id="tr-${t.replace(/\s/g,'_')}">
+        <td>${t}</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td>
+      </tr>`).join('');
+
+    container.innerHTML += `
+      <div class="grupo" data-grupo="${letra}">
+        <div class="titulo-grupo">GRUPO ${letra}</div>
+        <table class="tabela">
+          <thead><tr>
+            <th>Seleção</th><th>P</th><th>J</th>
+            <th>V</th><th>E</th><th>D</th><th>SG</th>
+          </tr></thead>
+          <tbody>${tbodyHTML}</tbody>
+        </table>
+        <div class="jogos">${jogosHTML}</div>
+      </div>`;
+  });
+
+  // Eventos de input nos jogos dos grupos
+  document.querySelectorAll('.jogos input').forEach(inp => {
+    inp.addEventListener('input', onInputJogo);
+  });
+}
+
+/* ═══════════════════════════════════════════
+   CÁLCULO DE RESULTADOS
+═══════════════════════════════════════════ */
+function onInputJogo() {
+  recalcular();
+  salvar();
+}
+
+function recalcular() {
+  iniciarEstat();
+
+  document.querySelectorAll('.jogos .jogo').forEach(jogo => {
+    const spans  = jogo.querySelectorAll('span');
+    const inputs = jogo.querySelectorAll('input');
+    const t1 = spans[0].textContent.trim();
+    const t2 = spans[1].textContent.trim();
+    const v1 = inputs[0].value;
+    const v2 = inputs[1].value;
+    if (v1 === '' || v2 === '') return;
+    processarJogo(t1, t2, parseInt(v1), parseInt(v2));
+  });
+
+  atualizarTabelas();
+  atualizarClassificados();
+  atualizarEstatisticas();
+}
+
+function processarJogo(t1, t2, g1, g2) {
+  if (!estat[t1] || !estat[t2]) return;
+  estat[t1].jogos++; estat[t2].jogos++;
+  estat[t1].gp += g1; estat[t1].gc += g2;
+  estat[t2].gp += g2; estat[t2].gc += g1;
+
+  if (g1 > g2) { estat[t1].vitorias++; estat[t1].pontos+=3; estat[t2].derrotas++; }
+  else if (g2 > g1) { estat[t2].vitorias++; estat[t2].pontos+=3; estat[t1].derrotas++; }
+  else { estat[t1].empates++; estat[t1].pontos++; estat[t2].empates++; estat[t2].pontos++; }
+
+  estat[t1].sg = estat[t1].gp - estat[t1].gc;
+  estat[t2].sg = estat[t2].gp - estat[t2].gc;
+}
+
+/* ═══════════════════════════════════════════
+   ATUALIZAR TABELAS
+═══════════════════════════════════════════ */
+function classificar(times) {
+  return [...times].sort((a,b) =>
+    b.pontos - a.pontos ||
+    b.sg     - a.sg     ||
+    b.gp     - a.gp     ||
+    a.nome.localeCompare(b.nome)
+  );
+}
+
+function atualizarTabelas() {
+  document.querySelectorAll('.grupo').forEach(grupoEl => {
+    const letra = grupoEl.dataset.grupo;
+    const times  = GRUPOS[letra];
+    if (!times) return;
+
+    const lista = classificar(times.map(t => ({nome:t, ...estat[t]})));
+    const tbody = grupoEl.querySelector('tbody');
+    if (!tbody) return;
+
+    tbody.innerHTML = lista.map((t, i) => `
+      <tr class="${i===0?'lider':i===1?'segundo':''}">
+        <td>${t.nome}</td>
+        <td><b>${t.pontos}</b></td>
+        <td>${t.jogos}</td>
+        <td>${t.vitorias}</td>
+        <td>${t.empates}</td>
+        <td>${t.derrotas}</td>
+        <td>${t.sg > 0 ? '+'+t.sg : t.sg}</td>
+      </tr>`).join('');
+  });
+}
+
+/* ═══════════════════════════════════════════
+   ESTATÍSTICAS GERAIS
+═══════════════════════════════════════════ */
+function atualizarEstatisticas() {
+  let jogos = 0, gols = 0;
+  document.querySelectorAll('.jogos .jogo').forEach(jogo => {
+    const inputs = jogo.querySelectorAll('input');
+    if (inputs[0].value !== '' && inputs[1].value !== '') {
+      jogos++;
+      gols += parseInt(inputs[0].value) + parseInt(inputs[1].value);
+    }
+  });
+  document.getElementById('totalJogos').textContent = jogos;
+  document.getElementById('totalGols').textContent  = gols;
+  document.getElementById('mediaGols').textContent  = jogos ? (gols/jogos).toFixed(2) : '0';
+}
+
+/* ═══════════════════════════════════════════
+   CLASSIFICADOS E SEGUNDA FASE
+═══════════════════════════════════════════ */
+function obterClassificados() {
+  const primeiros = [], segundos = [], terceiros = [];
+  Object.entries(GRUPOS).forEach(([letra, times]) => {
+    const lista = classificar(times.map(t => ({nome:t, grupo:letra, ...estat[t]})));
+    primeiros.push(lista[0]);
+    segundos.push(lista[1]);
+    if (lista[2]) terceiros.push(lista[2]);
+  });
+  terceiros.sort((a,b) => b.pontos-a.pontos || b.sg-a.sg || b.gp-a.gp);
+  return { primeiros, segundos, melhores: terceiros.slice(0,8) };
+}
+
+function atualizarClassificados() {
+  const { primeiros, segundos, melhores } = obterClassificados();
+  const todos32 = [];
+
+  // Monta lista de 32 classificados: 1º e 2º de cada grupo
+  primeiros.forEach(t => todos32.push(t));
+  segundos.forEach(t => todos32.push(t));
+
+  const box1 = document.getElementById('classificados');
+  box1.innerHTML = '';
+  [...primeiros, ...segundos].forEach(t => {
+    box1.innerHTML += `<div class="time-chip">🥇 ${t.nome} <small>(Grupo ${t.grupo})</small></div>`;
+  });
+
+  const box2 = document.getElementById('melhoresTerceiros');
+  box2.innerHTML = '';
+  melhores.forEach(t => {
+    box2.innerHTML += `<div class="time-chip">🥉 ${t.nome} <small>(Grupo ${t.grupo})</small></div>`;
+  });
+
+  gerarSegundaFase([...primeiros, ...segundos, ...melhores]);
+}
+
+/* ═══════════════════════════════════════════
+   SEGUNDA FASE (32 times → 16 jogos)
+═══════════════════════════════════════════ */
+function gerarSegundaFase(todos) {
+  // 12 primeiros + 12 segundos + 8 terceiros = 32
+  const body = document.querySelector('#faseSegunda .fase-body');
+  const valores = coletarValoresFase('segunda');
+  body.innerHTML = '';
+
+  for (let i = 0; i < 16; i++) {
+    const t1 = todos[i]      ? todos[i].nome      : 'A definir';
+    const t2 = todos[31 - i] ? todos[31 - i].nome : 'A definir';
+    const v1 = valores[i] ? valores[i][0] : '';
+    const v2 = valores[i] ? valores[i][1] : '';
+    body.innerHTML += confrontoHTML(t1, t2, v1, v2, 'segunda', i);
+  }
+
+  body.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
+    salvar();
+    gerarOitavas();
+  }));
+
+  gerarOitavas();
+}
+
+/* ═══════════════════════════════════════════
+   OITAVAS, QUARTAS, SEMIS, FINAL
+═══════════════════════════════════════════ */
+function vencedor(faseId, index) {
+  const confrontos = document.querySelectorAll(`#${faseId} .fase-body .confronto`);
+  if (!confrontos[index]) return 'A definir';
+  const spans  = confrontos[index].querySelectorAll('span');
+  const inputs = confrontos[index].querySelectorAll('input');
+  const g1 = parseInt(inputs[0].value);
+  const g2 = parseInt(inputs[1].value);
+  if (isNaN(g1) || isNaN(g2) || inputs[0].value === '' || inputs[1].value === '') return 'A definir';
+  if (g1 > g2) return spans[0].textContent;
+  if (g2 > g1) return spans[1].textContent;
+  return `${spans[0].textContent} / ${spans[1].textContent} (pen.)`; // empate → penaltis
+}
+
+function confrontoHTML(t1, t2, v1, v2, fase, idx) {
+  return `
+    <div class="confronto" data-fase="${fase}" data-idx="${idx}">
+      <span>${t1}</span>
+      <input type="number" min="0" value="${v1}">
+      <input type="number" min="0" value="${v2}">
+      <span>${t2}</span>
+    </div>`;
+}
+
+function coletarValoresFase(fase) {
+  const map = {};
+  document.querySelectorAll(`.confronto[data-fase="${fase}"]`).forEach(c => {
+    const idx = parseInt(c.dataset.idx);
+    const inputs = c.querySelectorAll('input');
+    map[idx] = [inputs[0].value, inputs[1].value];
+  });
+  return map;
+}
+
+function gerarOitavas() {
+  const body = document.querySelector('#faseOitavas .fase-body');
+  const valores = coletarValoresFase('oitavas');
+  body.innerHTML = '';
+  for (let i = 0; i < 8; i++) {
+    const t1 = vencedor('faseSegunda', i);
+    const t2 = vencedor('faseSegunda', i + 8);
+    const v1 = valores[i] ? valores[i][0] : '';
+    const v2 = valores[i] ? valores[i][1] : '';
+    body.innerHTML += confrontoHTML(t1, t2, v1, v2, 'oitavas', i);
+  }
+  body.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => { salvar(); gerarQuartas(); }));
+  gerarQuartas();
+}
+
+function gerarQuartas() {
+  const body = document.querySelector('#faseQuartas .fase-body');
+  const valores = coletarValoresFase('quartas');
+  body.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const t1 = vencedor('faseOitavas', i * 2);
+    const t2 = vencedor('faseOitavas', i * 2 + 1);
+    const v1 = valores[i] ? valores[i][0] : '';
+    const v2 = valores[i] ? valores[i][1] : '';
+    body.innerHTML += confrontoHTML(t1, t2, v1, v2, 'quartas', i);
+  }
+  body.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => { salvar(); gerarSemis(); }));
+  gerarSemis();
+}
+
+function gerarSemis() {
+  const body = document.querySelector('#faseSemis .fase-body');
+  const valores = coletarValoresFase('semis');
+  body.innerHTML = '';
+  for (let i = 0; i < 2; i++) {
+    const t1 = vencedor('faseQuartas', i * 2);
+    const t2 = vencedor('faseQuartas', i * 2 + 1);
+    const v1 = valores[i] ? valores[i][0] : '';
+    const v2 = valores[i] ? valores[i][1] : '';
+    body.innerHTML += confrontoHTML(t1, t2, v1, v2, 'semis', i);
+  }
+  body.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => { salvar(); atualizarFinal(); }));
+  atualizarFinal();
+}
+
+function atualizarFinal() {
+  const f1 = vencedor('faseSemis', 0);
+  const f2 = vencedor('faseSemis', 1);
+  document.getElementById('f1').textContent = f1;
+  document.getElementById('f2').textContent = f2;
+  definirCampeao();
+}
+
+document.getElementById('gf1').addEventListener('input', () => { salvar(); definirCampeao(); });
+document.getElementById('gf2').addEventListener('input', () => { salvar(); definirCampeao(); });
+
+function definirCampeao() {
+  const f1 = document.getElementById('f1').textContent;
+  const f2 = document.getElementById('f2').textContent;
+  const g1 = parseInt(document.getElementById('gf1').value);
+  const g2 = parseInt(document.getElementById('gf2').value);
+  const el  = document.getElementById('campeao');
+  if (isNaN(g1) || isNaN(g2) || document.getElementById('gf1').value === '') {
+    el.textContent = '🏆 Campeão: A definir'; return;
+  }
+  if (g1 > g2) el.textContent = `🏆 Campeão: ${f1}`;
+  else if (g2 > g1) el.textContent = `🏆 Campeão: ${f2}`;
+  else el.textContent = `🏆 Decide nos pênaltis: ${f1} × ${f2}`;
+}
+
+/* ═══════════════════════════════════════════
+   PERSIST: salvar / carregar localStorage
+═══════════════════════════════════════════ */
+function coletarTodosInputs() {
+  const dados = {};
+  document.querySelectorAll('.jogos input').forEach((inp, i) => {
+    dados[`grupo_${i}`] = inp.value;
+  });
+  ['segunda','oitavas','quartas','semis'].forEach(fase => {
+    document.querySelectorAll(`.confronto[data-fase="${fase}"]`).forEach((c, i) => {
+      const ins = c.querySelectorAll('input');
+      dados[`${fase}_${i}_0`] = ins[0].value;
+      dados[`${fase}_${i}_1`] = ins[1].value;
+    });
+  });
+  dados['gf1'] = document.getElementById('gf1').value;
+  dados['gf2'] = document.getElementById('gf2').value;
+  return dados;
+}
+
+function salvar() {
+  const dados = coletarTodosInputs();
+  localStorage.setItem('copa2026', JSON.stringify(dados));
+}
+
+function carregar() {
+  const raw = localStorage.getItem('copa2026');
+  if (!raw) return;
+  const dados = JSON.parse(raw);
+
+  document.querySelectorAll('.jogos input').forEach((inp, i) => {
+    if (dados[`grupo_${i}`] !== undefined) inp.value = dados[`grupo_${i}`];
+  });
+
+  if (dados['gf1']) document.getElementById('gf1').value = dados['gf1'];
+  if (dados['gf2']) document.getElementById('gf2').value = dados['gf2'];
+
+  recalcular();
+
+  // Restaurar fases posteriores (os confrontos são gerados dinamicamente)
+  ['segunda','oitavas','quartas','semis'].forEach(fase => {
+    document.querySelectorAll(`.confronto[data-fase="${fase}"]`).forEach((c, i) => {
+      const ins = c.querySelectorAll('input');
+      if (dados[`${fase}_${i}_0`] !== undefined) ins[0].value = dados[`${fase}_${i}_0`];
+      if (dados[`${fase}_${i}_1`] !== undefined) ins[1].value = dados[`${fase}_${i}_1`];
+    });
+  });
+}
+
+/* ═══════════════════════════════════════════
+   BACKUP JSON
+═══════════════════════════════════════════ */
+function exportarJSON() {
+  const dados = {
+    versao: '1.0',
+    data: new Date().toISOString(),
+    inputs: coletarTodosInputs()
+  };
+  const blob = new Blob([JSON.stringify(dados, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `copa2026_backup_${new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')}.json`;
+  a.click();
+  toast('Backup salvo com sucesso!');
+}
+
+function importarJSON() {
+  document.getElementById('fileInput').click();
+}
+
+function lerJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const dados = JSON.parse(ev.target.result);
+      const inputs = dados.inputs || dados; // compatível com formato legado
+      localStorage.setItem('copa2026', JSON.stringify(inputs));
+      location.reload();
+    } catch {
+      toast('Arquivo inválido!');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+/* ═══════════════════════════════════════════
+   EXPORTAR PDF / EXCEL
+═══════════════════════════════════════════ */
+function exportarPDF() {
+  if (typeof window.jspdf === 'undefined') { toast('Biblioteca PDF carregando…'); return; }
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF();
+  let y = 20;
+  pdf.setFontSize(18);
+  pdf.text('Copa do Mundo 2026 – Classificação', 15, y); y += 10;
+  pdf.setFontSize(11);
+
+  Object.entries(GRUPOS).forEach(([letra, times]) => {
+    const lista = classificar(times.map(t => ({nome:t, ...estat[t]})));
+    pdf.setFontSize(13); pdf.text(`GRUPO ${letra}`, 15, y); y += 7;
+    pdf.setFontSize(10);
+    lista.forEach((t, i) => {
+      pdf.text(`${i+1}. ${t.nome}  P:${t.pontos}  SG:${t.sg}  J:${t.jogos}`, 20, y); y += 6;
+    });
+    y += 4;
+    if (y > 270) { pdf.addPage(); y = 20; }
+  });
+
+  pdf.save('copa2026_classificacao.pdf');
+  toast('PDF exportado!');
+}
+
+function exportarExcel() {
+  let csv = 'Seleção,Grupo,Pontos,Jogos,V,E,D,GP,GC,SG\n';
+  Object.entries(GRUPOS).forEach(([letra, times]) => {
+    times.forEach(t => {
+      const s = estat[t];
+      csv += `"${t}","${letra}",${s.pontos},${s.jogos},${s.vitorias},${s.empates},${s.derrotas},${s.gp},${s.gc},${s.sg}\n`;
+    });
+  });
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'copa2026_classificacao.csv';
+  a.click();
+  toast('Arquivo CSV exportado!');
+}
+
+/* ═══════════════════════════════════════════
+   TEMA / LIMPAR
+═══════════════════════════════════════════ */
+function alternarTema() {
+  document.body.classList.toggle('dark');
+  localStorage.setItem('tema', document.body.classList.contains('dark'));
+}
+
+function limparTudo() {
+  if (confirm('Apagar todos os dados da Copa 2026?')) {
+    localStorage.removeItem('copa2026');
+    location.reload();
+  }
+}
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+/* ═══════════════════════════════════════════
+   INICIALIZAÇÃO
+═══════════════════════════════════════════ */
+renderGrupos();
+carregar();
+
+if (localStorage.getItem('tema') === 'true') {
+  document.body.classList.add('dark');
+}
+
+/* ═══════════════════════════════════════════
+   SERVICE WORKER (PWA)
+═══════════════════════════════════════════ */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(() => console.log('SW registrado'))
+      .catch(err => console.warn('SW falhou:', err));
+  });
+}
+
+</script>
+</body>
+</html>
